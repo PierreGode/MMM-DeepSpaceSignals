@@ -14,7 +14,7 @@ Module.register("MMM-DeepSpaceSignals", {
       frbBackup: "https://raw.githubusercontent.com/HeRTA/FRBSTATS/main/catalogue.json",
       gravitational: "https://gwosc.org/eventapi/jsonfull/allevents/",
       pulsar: "pulsars.json",
-      apod: "https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY"
+      apod: "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1"
     },
     minStrength: {}
   },
@@ -92,7 +92,7 @@ Module.register("MMM-DeepSpaceSignals", {
     wrapper.appendChild(table);
 
     // Show APOD image if available
-    if (this.apod && this.apod.media_type === "image") {
+    if (this.apod?.media_type === "image" && this.apod.url) {
       const apodContainer = document.createElement("div");
       apodContainer.className = "dss-apod";
 

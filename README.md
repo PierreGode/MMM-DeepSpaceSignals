@@ -75,7 +75,7 @@ Add the module to the `modules` array in `config.js`:
       frbBackup: null,
       gravitational: "https://gwosc.org/eventapi/jsonfull/allevents/",
       pulsar: "fetch_pulsars.py",
-      apod: "https://api.nasa.gov/planetary/apod?api_key=*****"
+      apod: "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1"
     },
     minStrength: {
       frb: null,
@@ -142,7 +142,7 @@ The helper polls the following public APIs:
 | **CHIME/FRB (backup)** | Mirror of FRB events             | ❌ No            |
 | **LIGO/Virgo**  | Gravitational wave alerts           | ❌ No            |
 | **ATNF Pulsars**| Pulsar observations (JSON or script)| ❌ / Optional    |
-| **NASA APOD**   | Daily astronomy image + caption     | ✅ Yes (free)    |
+| **NASA APOD**   | Daily astronomy image + caption     | ❌ No    |
 
 > When enabled, the module displays the APOD image and its explanation directly in the table if the media type is an image. The image is constrained to a maximum width of 200 px to fit nicely inside the module. If the caption is longer than 10 lines it appears in a scrollable box that scrolls over 40&nbsp;seconds and then pauses for 10&nbsp;seconds before restarting.
 
@@ -150,7 +150,9 @@ If the primary FRB endpoint is unreachable (e.g., 404 error), the module
 tries the `frbBackup` URL. If that also fails, it loads the local file
 `data/frb_sample.json`.
 
-To get your own NASA API key, visit: [https://api.nasa.gov/](https://api.nasa.gov/)
+NASA’s [APOD Basic feed](https://api.nasa.gov/assets/files/apod/APOD-APIs-and-RSS-info.pdf) does not require an API key. If your `config.js` explicitly sets `apiUrls.apod` to the old `api.nasa.gov/planetary/apod` endpoint, replace it with the APOD URL in the example above. Working custom feeds can still return a single legacy-style APOD object.
+
+Run the APOD regression tests with `node --test test/apod.test.js` (Node.js 18+). Set `APOD_LIVE_TEST=1` to also test the live NASA endpoints and image URLs.
 
 ---
 
