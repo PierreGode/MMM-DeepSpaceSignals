@@ -45,7 +45,7 @@ config.js:
       frb: "https://chime-frb-open-data.github.io/voevents/voevents.json",
       gravitational: "https://gwosc.org/eventapi/jsonfull/allevents/",
       pulsar: "pulsars.json",
-      apod: "https://api.nasa.gov/planetary/apod?api_key=*****"
+      apod: "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1"
     },
     minStrength: {
       frb: null,
@@ -66,11 +66,11 @@ config.js:
 | FRB (backup)      | https://raw.githubusercontent.com/HeRTA/FRBSTATS/main/catalogue.json                                         | JSON         | No       |
 | Gravitational GW  | https://gwosc.org/eventapi/jsonfull/allevents/                                                   | JSON         | No       |
 | Pulsar            | Use psrqpy script to generate `/home/pi/pulsars.json` from ATNF catalog                          | JSON         | No       |
-| NASA APOD         | https://api.nasa.gov/planetary/apod?api_key=YOUR_KEY                                             | JSON         | Yes*     |
+| NASA APOD         | https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1                                             | JSON         | No       |
 | NASA News         | https://www.nasa.gov/news-release/feed/                                                          | RSS/XML      | No       |
 | ESA Science News  | https://sci.esa.int/newssyndication/rss/sciweb.xml                                               | RSS/XML      | No       |
 
-*You can use the demo key: `DEMO_KEY` (rate-limited), or get your own [here](https://api.nasa.gov/).
+NASA APOD Basic returns a list at the default URL and an object for a single date. No API key is required.
 
 ---
 
@@ -125,11 +125,12 @@ or a blank/empty table:
 **NASA APOD (Astronomy Picture of the Day):**
 ```json
 {
-  "date": "2025-06-29",
-  "title": "Galactic Fireworks in NGC 1275",
-  "explanation": "A stunning new image from ...",
+  "date": "2026-12-03",
+  "title": "The Dragon’s Egg",
+  "explanation": "A view of the Dragon’s Egg nebula.",
   "media_type": "image",
-  "url": "https://apod.nasa.gov/apod/image/2506/PerseusGalaxyCluster.jpg"
+  "url": "https://science.nasa.gov/image-article/apod-2026-december-3-the-dragons-egg/",
+  "hdurl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/dragon_egg.jpg?w=3702&h=3702&fit=clip"
 }
 ```
 
@@ -159,7 +160,7 @@ or a blank/empty table:
 - [FRBSTATS Catalog](https://github.com/HeRTA/FRBSTATS)
 - [LIGO/Virgo GWOSC Events](https://gwosc.org/)
 - [NASA APOD](https://apod.nasa.gov/apod/astropix.html)
-- [NASA API Registration](https://api.nasa.gov/)
+- [NASA APOD Basic guide](https://api.nasa.gov/assets/files/apod/APOD-APIs-and-RSS-info.pdf)
 - [ESA Science & Technology](https://sci.esa.int/web/guest/home)
 - [psrqpy (Pulsar data Python)](https://psrqpy.readthedocs.io/)
 

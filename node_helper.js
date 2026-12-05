@@ -373,45 +373,55 @@ module.exports = NodeHelper.create({
 
   async fetchAPOD() {
     try {
-      const url = this.config.apiUrls?.apod || "";
-      console.log("[DSS helper] Fetching APOD from", url);
-      const res = await fetch(url);
+      const url = this.config.apiUrls?.apod;
+      if (!url) return [];
+
+      const res = await fetch(url, { timeout: 10000 });
       if (!res.ok) {
         console.error("[DSS helper] APOD fetch HTTP error", res.status);
         return [];
       }
 
-      const text = await res.text();
-      console.log("[DSS helper] APOD raw data length:", text.length);
+      const payload = JSON.parse(await res.text());
+      const rows = Array.isArray(payload) ? payload : [payload];
+      const latest = rows.reduce((current, row) => {
+        if (typeof row?.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) {
+          return current;
+        }
+        return !current || row.date > current.date ? row : current;
+      }, null);
 
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (err) {
-        console.error("[DSS helper] APOD JSON parse error", err);
-        return [];
-      }
+      // As before, only show APOD on days whose entry is an image.
+      if (latest?.media_type !== "image") return [];
 
-      if (!data.date) {
-        console.warn("[DSS helper] APOD response missing date");
-        return [];
-      }
+      // APOD Basic uses url for the article; legacy/custom feeds can use it
+      // for the display image. Do not feed an article to the img element.
+      const legacyUrl = latest.permalink || latest.post_id != null ? "" : latest.url;
+      const imageUrl = [latest.hdurl, legacyUrl].find(value => {
+        if (typeof value !== "string") return false;
+        try {
+          const image = new URL(value);
+          return image.protocol === "https:" || image.protocol === "http:";
+        } catch {
+          return false;
+        }
+      });
+      if (!imageUrl) return [];
 
-      const result = [{
+      const title = typeof latest.title === "string" ? latest.title : "";
+      return [{
         type: "APOD",
-        time: data.date,
-        intensity: data.title || "",
-        url: data.url || data.hdurl || "",
+        time: latest.date,
+        title,
+        intensity: title,
+        url: imageUrl,
         level: "blue",
-        media_type: data.media_type,
-        explanation: data.explanation || ""
+        media_type: "image",
+        explanation: typeof latest.explanation === "string" ? latest.explanation : ""
       }];
-
-      console.log('[DSS helper] APOD fetched', result.length);
-      return result;
-
     } catch (e) {
-      console.error("[DSS helper] APOD fetch error", e);
+      // Custom endpoint URLs may contain credentials, including in error messages.
+      console.error("[DSS helper] APOD request or response failed", e.name);
       return [];
     }
   },
