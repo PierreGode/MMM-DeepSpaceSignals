@@ -12,7 +12,7 @@ Module.register("MMM-DeepSpaceSignals", {
     apiUrls: {
       frb: "https://chime-frb-open-data.github.io/voevents/voevents.json",
       frbBackup: "https://raw.githubusercontent.com/HeRTA/FRBSTATS/main/catalogue.json",
-      gravitational: "https://gwosc.org/eventapi/jsonfull/allevents/",
+      gravitational: "https://gwosc.org/api/v2/event-versions?lastver=true&include-default-parameters=true&pagesize=20",
       pulsar: "pulsars.json",
       apod: "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1"
     },

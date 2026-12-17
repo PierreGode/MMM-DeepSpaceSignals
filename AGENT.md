@@ -43,7 +43,7 @@ config.js:
     },
     apiUrls: {
       frb: "https://chime-frb-open-data.github.io/voevents/voevents.json",
-      gravitational: "https://gwosc.org/eventapi/jsonfull/allevents/",
+      gravitational: "https://gwosc.org/api/v2/event-versions?lastver=true&include-default-parameters=true&pagesize=20",
       pulsar: "pulsars.json",
       apod: "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1"
     },
@@ -64,11 +64,13 @@ config.js:
 |-------------------|--------------------------------------------------------------------------------------------------|--------------|----------|
 | FRB               | https://chime-frb-open-data.github.io/voevents/voevents.json                                     | JSON         | No       |
 | FRB (backup)      | https://raw.githubusercontent.com/HeRTA/FRBSTATS/main/catalogue.json                                         | JSON         | No       |
-| Gravitational GW  | https://gwosc.org/eventapi/jsonfull/allevents/                                                   | JSON         | No       |
+| Gravitational GW  | https://gwosc.org/api/v2/event-versions?lastver=true&include-default-parameters=true&pagesize=20                                                   | JSON         | No       |
 | Pulsar            | Use psrqpy script to generate `/home/pi/pulsars.json` from ATNF catalog                          | JSON         | No       |
 | NASA APOD         | https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1                                             | JSON         | No       |
 | NASA News         | https://www.nasa.gov/news-release/feed/                                                          | RSS/XML      | No       |
 | ESA Science News  | https://sci.esa.int/newssyndication/rss/sciweb.xml                                               | RSS/XML      | No       |
+
+GWOSC v2 returns a paginated `results` array with event names, GPS seconds, versions and optional `default_parameters`. The default fetches one page with the latest version per event. Legacy overrides may still return `events`.
 
 NASA APOD Basic returns a list at the default URL and an object for a single date. No API key is required.
 
@@ -101,7 +103,7 @@ or a blank/empty table:
 }
 ```
 
-**Gravitational wave event (GWOSC):**
+**Legacy custom gravitational-wave feed event:**
 ```json
 {
   "event": "S230518h",

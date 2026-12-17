@@ -1,7 +1,7 @@
 # 🛰️ MMM-DeepSpaceSignals
 
 A MagicMirror² module that polls various astronomy data sources for new and unusual signals.  
-It can show recent **Fast Radio Bursts**, **gravitational wave alerts**, and **pulsar observations**.  
+It can show recent **Fast Radio Bursts**, **gravitational-wave catalog entries**, and **pulsar observations**.
 It can also display the latest **NASA Astronomy Picture of the Day (APOD)**.
 
 ---
@@ -73,7 +73,7 @@ Add the module to the `modules` array in `config.js`:
     apiUrls: {
       frb: "data/frb_sample.json",
       frbBackup: null,
-      gravitational: "https://gwosc.org/eventapi/jsonfull/allevents/",
+      gravitational: "https://gwosc.org/api/v2/event-versions?lastver=true&include-default-parameters=true&pagesize=20",
       pulsar: "fetch_pulsars.py",
       apod: "https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1"
     },
@@ -89,7 +89,7 @@ Add the module to the `modules` array in `config.js`:
 
 `intensity` values depend on the data source:
 - FRB events use **fluence (Jy·ms)**
-- Gravitational waves show **significance**
+- GWOSC v2 entries show **network SNR** when the catalog provides it (otherwise “SNR unavailable”). The default shows the latest 20 entries by event time, not live alerts.
 - Pulsars may report **signal-to-noise ratio (SNR)**
 
 ### Intensity Levels
@@ -140,7 +140,7 @@ The helper polls the following public APIs:
 |-----------------|-------------------------------------|------------------|
 | **CHIME/FRB**   | Recent Fast Radio Burst detections  | ❌ No            |
 | **CHIME/FRB (backup)** | Mirror of FRB events             | ❌ No            |
-| **LIGO/Virgo**  | Gravitational wave alerts           | ❌ No            |
+| **GWOSC**        | Gravitational-wave catalog           | ❌ No            |
 | **ATNF Pulsars**| Pulsar observations (JSON or script)| ❌ / Optional    |
 | **NASA APOD**   | Daily astronomy image + caption     | ❌ No    |
 
@@ -159,3 +159,7 @@ Run the APOD regression tests with `node --test test/apod.test.js` (Node.js 18+)
 ## 📃 License
 
 MIT © [Pierre Gode](https://github.com/PierreGode)
+
+The default gravitational-wave feed uses [GWOSC API v2](https://gwosc.org/api/). No key or config change is needed when using the default. If `config.js` explicitly sets the old GWOSC URL, remove that override or replace it with the v2 example above. Custom legacy feeds with an `events` object or array are still accepted.
+
+Run the gravitational-wave regression tests with `node --test test/gwosc.test.js` (Node.js 18+).
