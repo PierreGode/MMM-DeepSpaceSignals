@@ -6,6 +6,39 @@ const fsp = require("fs").promises;
 const path = require("path");
 const { exec } = require("child_process");
 
+// GWOSC detections begin in 2015. The GPS-UTC offset was 17 s until the
+// 2016 leap second, and 18 s from 2017-01-01. Leap seconds after that date
+// would require another entry.
+const GPS_EPOCH_MS = Date.UTC(1980, 0, 6);
+const GPS_FIRST_DETECTION_ERA = 1120000000;
+const GPS_2017 = 1167264018;
+function gpsToUtc(gps) {
+  if (typeof gps !== "number" || !Number.isFinite(gps) || gps < GPS_FIRST_DETECTION_ERA) return null;
+  const offset = gps >= GPS_2017 ? 18 : 17;
+  const date = new Date(GPS_EPOCH_MS + Math.round((gps - offset) * 1000));
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function normalizeGwoscV2(results) {
+  const events = new Map();
+  for (const row of results) {
+    if (!row || typeof row.name !== "string" || !row.name || !gpsToUtc(row.gps)) continue;
+    const previous = events.get(row.name);
+    if (!previous || row.version > previous.version) events.set(row.name, row);
+  }
+  return [...events.values()].sort((a, b) => b.gps - a.gps).map(row => {
+    const params = Array.isArray(row.default_parameters) ? row.default_parameters : [];
+    const snr = params.find(param => param?.name === "network_matched_filter_snr")?.best;
+    return {
+      type: "GW",
+      time: gpsToUtc(row.gps),
+      intensity: Number.isFinite(snr) && snr > 0 ? `SNR ${snr}` : "SNR unavailable",
+      url: row.detail_url || "#",
+      level: "yellow"
+    };
+  });
+}
+
 async function readLocalFileFlexible(relPath) {
   const attempts = [
     path.resolve(__dirname, relPath),
@@ -214,7 +247,7 @@ module.exports = NodeHelper.create({
     try {
       const url = this.config.apiUrls?.gravitational || "";
       console.log("[DSS helper] Fetching GW from", url);
-      const res = await fetch(url);
+      const res = await fetch(url, { timeout: 10000 });
       if (!res.ok) {
         console.error("[DSS helper] Gravitational fetch HTTP error", res.status);
         return [];
@@ -231,14 +264,21 @@ module.exports = NodeHelper.create({
         return [];
       }
 
-      const eventsObj = data.events || {};
+      // The v2 default asks for one bounded page of the latest catalog entries;
+      // don't walk the whole catalog at every refresh.
+      if (Array.isArray(data?.results)) return normalizeGwoscV2(data.results);
+      if (!data?.events || typeof data.events !== "object") {
+        console.warn("[DSS helper] Unrecognized gravitational feed format");
+        return [];
+      }
+      const eventsObj = data.events;
       const eventsArray = Array.isArray(eventsObj) ? eventsObj : Object.values(eventsObj);
 
       console.log("[DSS helper] GW parsed events count:", eventsArray.length);
 
-      const result = eventsArray.map(ev => ({
+      const result = eventsArray.filter(ev => ev && typeof ev === "object").map(ev => ({
         type: "GW",
-        time: ev.time || ev.event_time || ev.event_date || ev.start_time || ev.gps_time || ev.date || "No time",
+        time: ev.time || ev.event_time || ev.event_date || ev.start_time || ev.gps_time || ev.date || gpsToUtc(ev.GPS) || "No time",
         intensity: ev.significance || ev.false_alarm_rate || ev.snr || ev.far || ev.bayes_factor || "No intensity",
         url: ev.url || ev.link || ev.superevent || "#",
         level: (ev.significance && ev.significance > 0.9) ? "red" : "yellow"
